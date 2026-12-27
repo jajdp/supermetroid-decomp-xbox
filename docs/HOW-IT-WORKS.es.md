@@ -85,7 +85,8 @@ todo desde un ordenador, por el Device Portal:
 | El juego escribiendo su partida | Guardando en la nave: la 1.1.0, en una Series S, escribe en la carpeta del paquete; esta versión, en una Series X, en `LocalState`. El juego escribe cuando se cierra el aviso `SAVE COMPLETED`, no cuando aparece |
 | Volver de Home | Cortado durante la introducción y abierto otra vez, en una Series X: vuelve a la misma escena. Con el paquete que tienen esas consolas, el 0.2.0.1, también en mitad de una partida en las dos, y con otra app delante durante doce segundos en la Series X |
 | Un estado cortado por la mitad | Se descarta, y el juego empieza por el principio |
-| **Sin probar** con esta versión | Un mando de verdad, su botón Xbox y el sonido al volver |
+| Con mando, después | El paquete que tienen esas consolas, el 0.2.0.1, con su `sm.ini`, en una Series S: guardar, salir a Home y volver al mismo sitio, con su sonido. La segunda fila dice en qué se distingue del de la receta |
+| **Sin probar** con esta versión | Un mando en una Series X |
 
 ## Sobre el idioma
 

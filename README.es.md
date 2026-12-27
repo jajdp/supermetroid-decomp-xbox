@@ -17,9 +17,10 @@ desde diciembre de 2026. El que tienen hoy las dos es el 0.2.0.1 (4 742 796 byte
 - **Series S** — jugado con mando en diciembre de 2026, y **va bien**: es el mismo paquete, sin cambiar nada para esa
   consola. Los textos del juego estaban en español, que es algo que traen los datos del juego; el programa es este.
 
-Con mando se ha jugado la versión anterior, la 0.1.8.1, con su `sm.ini`. La de ahora solo se ha manejado desde un
-ordenador, por el Device Portal, en las dos consolas. Va a 60 FPS según el contador que pinta el propio juego, y es lo
-único que se ha medido.
+En la Series S se ha jugado el paquete de ahora, el 0.2.0.1, con su `sm.ini`: guardar, salir a Home y volver al mismo
+sitio, con su sonido. En la Series X, lo que se ha jugado con mando es la versión anterior, la 0.1.8.1; la de ahora solo
+se ha manejado ahí desde un ordenador, por el Device Portal. Va a 60 FPS según el contador que pinta el propio juego, y
+es lo único que se ha medido.
 
 ## Qué es este repositorio
 
@@ -101,7 +102,8 @@ salieron se instalaron en las dos consolas y se manejaron desde un ordenador:
 | Instalarlo, con sus dos archivos | Hasta la introducción, a 60 FPS, en una Series X |
 | Actualizarlo desde la 1.1.0 | Con la partida movida como dice el apartado 6, vuelve y sigue ahí después de actualizar otra vez, en una Series S. En una Series X, el juego la escribe en su sitio nuevo |
 | Volver de Home | Cortado durante la introducción y abierto otra vez, en una Series X: vuelve a la misma escena |
-| **Sin probar** con esta versión | Un mando de verdad, su botón Xbox y el sonido al volver |
+| Con mando, después | El paquete que tienen esas consolas, el 0.2.0.1, en una Series S: guardar, salir a Home y volver al mismo sitio, con su sonido |
+| **Sin probar** con esta versión | Un mando en una Series X |
 
 La lista entera está en [`docs/HOW-IT-WORKS.es.md`](docs/HOW-IT-WORKS.es.md#cómo-se-verificó-esto).
 

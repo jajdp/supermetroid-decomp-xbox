@@ -18,9 +18,10 @@ Series S since December 2026. The one on both today is 0.2.0.1 (4,742,796 bytes)
   changed for that console. The game's text was in Spanish there, which is something the game data brings; the program
   is this one.
 
-What has been played with a controller is the version before, 0.1.8.1, with its `sm.ini`. The current one has only been
-driven from a computer, through the Device Portal, on both consoles. It runs at 60 FPS by the counter the game itself
-draws, and that is the only thing measured.
+On the Series S, what has been played is the current package, 0.2.0.1, with its `sm.ini`: saving, going out to Home and
+coming back to the same place, with its sound. On the Series X, what has been played with a controller is the version
+before, 0.1.8.1; the current one has only been driven there from a computer, through the Device Portal. It runs at 60
+FPS by the counter the game itself draws, and that is the only thing measured.
 
 ## What this repository is
 
@@ -101,7 +102,8 @@ installed on the two consoles and driven from a computer:
 | Installing it, with its two files | Up to the introduction, at 60 FPS, on a Series X |
 | Updating it from 1.1.0 | With the save moved as section 6 says, it is back, and still there after updating once more, on a Series S. On a Series X, the game writes it in its new place |
 | Coming back from Home | Cut off during the introduction and opened again, on a Series X: back to the same scene |
-| **Not tried** with this version | A real controller, its Xbox button, and the sound when coming back |
+| With a controller, afterwards | The package those consoles have, 0.2.0.1, on a Series S: saving, going out to Home and coming back to the same place, with its sound |
+| **Not tried** with this version | A controller on a Series X |
 
 The whole list is in [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md#how-this-was-verified).
 

@@ -84,7 +84,8 @@ from a computer, through the Device Portal:
 | The game writing its save | Saving in the ship: 1.1.0, on a Series S, writes in the folder of the package; this version, on a Series X, in `LocalState`. The game writes when the `SAVE COMPLETED` message is closed, not when it appears |
 | Coming back from Home | Cut off during the introduction and opened again, on a Series X: back to the same scene. With the package those consoles have, 0.2.0.1, also in the middle of a game on both, and with another app in front for twelve seconds on the Series X |
 | A state cut in half | It is discarded, and the game starts from the beginning |
-| **Not tried** with this version | A real controller, its Xbox button, and the sound when coming back |
+| With a controller, afterwards | The package those consoles have, 0.2.0.1, with its `sm.ini`, on a Series S: saving, going out to Home and coming back to the same place, with its sound. The second row says how it differs from the recipe's |
+| **Not tried** with this version | A controller on a Series X |
 
 ## A note on language
 

@@ -2,6 +2,16 @@
 
 All notable changes to this recipe. Dates are `YYYY-MM-DD`.
 
+## 1.1.2 — 2026-12-27
+
+Nothing changes in the recipe: only the documentation does. Coming from 1.1.1, there is nothing to do.
+
+### Changed
+
+- **The package on the consoles, 0.2.0.1, has been played with a controller on a Series S**: saving, going out to Home and
+  coming back to the same place, with its sound. The README used to say that it had only been driven from a computer.
+- What is still to be tried: a controller on a Series X.
+
 ## 1.1.1 — 2026-12-26
 
 **If you have it installed from 1.1.0 or earlier, move your save once, after updating.** It is in the folder of the old
