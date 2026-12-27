@@ -2,6 +2,39 @@
 
 All notable changes to this recipe. Dates are `YYYY-MM-DD`.
 
+## 1.1.0 — 2026-12-26
+
+### Added
+
+- **It has now been played on an Xbox Series S, and it runs well.** The README used to say that console had never
+  been tried, because it had not. It is the same package as on the Series X, with nothing changed for it, and nothing
+  was measured on it.
+- `apply_uwp.py` also leaves the two things the build could not do without and nobody was told about: the package
+  manifest at the root of the checkout, and seven plain-colour tiles in `uwp-assets\`. It never overwrites them, so
+  they are yours to change.
+
+### Fixed
+
+- **Coming back from Home puts you where you were.** The patch saved the state every ten seconds, but it was thrown away
+  at every start: the mark that says which build wrote it was read into 64 bytes, and the path it holds is longer, so it
+  never matched. The package on the consoles does not carry this yet.
+- **The recipe could not be followed as it was written.** It has been followed again from an empty folder, step by
+  step, and this is what was wrong:
+  - The build stopped with `error MSB8020`: SDL2's project asks for the tools of Visual Studio 2019. The command says
+    `/p:PlatformToolset=v143` now, and there is no need to open Visual Studio to convert it.
+  - Then it stopped for want of `Package.appxmanifest`: nothing said that it had to be copied, nor where.
+  - And when it finished, **the package was not signed**, although the guide said it would be. The command passes the
+    certificate now, so the certificate comes before the build.
+  - The command was split with `^` inside a PowerShell block, which PowerShell does not understand.
+  - `docs/ASSETS.md` described thirteen tiles for a `package_uwp.py` that this repository does not have. There are
+    seven, in a folder of the checkout. `package/Assets/`, which said the same as that page, is gone.
+- `docs/INSTALL.md` is rewritten so that everything is typed in one window, with the command that downloads SDL2, how
+  to know each requirement is there, and what each error means.
+- The package on the consoles is 0.1.8.1, and the README still named an older one.
+- The documentation said the comments of the patch are in English. They are in Spanish.
+
+The six copied files are the same as in 1.0.4.
+
 ## 1.0.4 — 2026-11-03
 
 ### Changed

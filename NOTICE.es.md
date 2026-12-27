@@ -24,7 +24,7 @@ bloquea por nombre.
 
 | | Líneas | Qué es | Licencia |
 |---|---|---|---|
-| Líneas propias del parche | 165 | Lo que el parche añade a tu copia, bajo `#ifdef SM_UWP` | nuestras, MIT |
+| Líneas propias del parche | 161 | Lo que el parche añade a tu copia, bajo `#ifdef SM_UWP` | nuestras, MIT |
 | Citado de snesrev/sm | 102 | Las **líneas de contexto** que lleva un diff unificado para saber dónde va cada cambio, más las 2 que quita | del propio proyecto, MIT (`LICENSE.txt`) |
 | `uwpfunc.cpp`, `uwpfunc.h` | — | Los ayudantes de UWP, tomados del **port UWP de zelda3**, que es MIT y viene de la misma familia de motor | MIT |
 | `SDL_winrt_main_NonXAML.cpp`, `SDL2-WinRTResources.rc`, `SDL2-WinRTResource_BlankCursor.cur` | — | El punto de entrada de WinRT y los recursos **de SDL2**, sin modificar | zlib |

@@ -23,7 +23,7 @@ project, and that is a **private key**; the `.gitignore` blocks it by name.
 
 | | Lines | What it is | License |
 |---|---|---|---|
-| Our own patch lines | 165 | What the patch adds to your checkout, behind `#ifdef SM_UWP` | ours, MIT |
+| Our own patch lines | 161 | What the patch adds to your checkout, behind `#ifdef SM_UWP` | ours, MIT |
 | Quoted from snesrev/sm | 102 | The **context lines** a unified diff carries to know where each change goes, plus the 2 lines it removes | the project's own, MIT (`LICENSE.txt`) |
 | `uwpfunc.cpp`, `uwpfunc.h` | — | The UWP helpers, taken from the **zelda3 UWP port**, which is MIT and comes from the same engine family | MIT |
 | `SDL_winrt_main_NonXAML.cpp`, `SDL2-WinRTResources.rc`, `SDL2-WinRTResource_BlankCursor.cur` | — | **SDL2's own** WinRT entry point and resources, unmodified | zlib |

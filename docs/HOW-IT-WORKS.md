@@ -18,12 +18,24 @@ app on a console lives under rules a desktop build never meets:
 - **The gamepad comes from somewhere else.** `uwpfunc.cpp` reads it through
   `Windows.Gaming.Input`.
 
+## Coming back from Home
+
+A console in Developer Mode does not suspend a game when you press the Xbox button: it **ends** it, and the warning it
+gives leaves no time to save. The project can already save its whole state and load it at start-up, so what the patch
+adds is saving it every ten seconds, once a frame is complete: often enough to lose little, seldom enough not to
+hammer the disk.
+
+A state is only good for the build that wrote it. Next to it goes a mark with the path of the executable, which on a
+console carries the version of the package, and a state with another mark is discarded: after an update the game starts
+from the beginning, with the cartridge's own save intact.
+
 ## SDL2 has to be built, not downloaded
 
 This is the step that catches people. SDL2's desktop binaries are not usable inside an
 AppContainer: they import libraries that are not there and they lack the WinRT video backend. So
-2.26.3 is vendored **as source** into the checkout and compiled with the project, retargeted to the
-v143 toolset.
+2.26.3 goes **as source** into the checkout and is compiled with the project. Its own project file asks
+for the tools of Visual Studio 2019, and `/p:PlatformToolset=v143` on the command line makes it use
+those of 2022 without touching it.
 
 Nothing of SDL2 is redistributed in this repository except its own WinRT entry point and two
 resource files, unmodified and under its zlib license (see [`../NOTICE.md`](../NOTICE.md)).
@@ -37,21 +49,19 @@ also why this recipe ships a project file rather than a list of settings to clic
 
 ## How this was verified
 
-Not by reading it. On a **fresh clone of `snesrev/sm` at `578f90b`**, on 2026-10-14:
+Not by reading it. On 2026-12-26 the whole of [`docs/INSTALL.md`](INSTALL.md) was followed from an empty folder,
+with a fresh clone of `snesrev/sm` at `578f90b` and the SDL2 zip as published:
 
-| What was measured | Result |
+| What was checked | Result |
 |---|---|
-| The patch applies to a clean checkout | Yes, clean, checked with `git apply --check` before writing |
-| The tree the recipe produces, against the tree the shipped package was built from | **4 of 4 patched files identical, byte for byte**, and **5 of 5 copied files identical** |
-| Idempotence | A second run reports everything in place and writes nothing |
-| `--revert` | Reverts the patch and removes the copied files |
-
-What is **not** re-measured here is MSBuild's own output. The package on the consoles (0.1.0.1,
-4,740,639 bytes) was built from this exact tree; rebuilding it needs the vendored SDL2 tree,
-which this repository cannot carry. So the verified claim is precise: the recipe reproduces the
-tree. The rest is Visual Studio's compiler doing its job.
+| The patch applies to a clean checkout | Yes, with `git apply --check` first |
+| The tree the recipe leaves, against the one the package on the consoles was built from | The six copied files and 3 of the 4 patched ones are identical; `src/main.c` differs in what 1.1.0 fixes, and in the wording of one comment |
+| Build, package and sign | Yes: 29 seconds from nothing, SDL2 included, and the package comes out signed |
+| The package that comes out | Installed on a Series S, with its data uploaded as in section 5: it gets to the introduction, at 60 FPS. That is as far as this one was taken; the one that has been played is the 0.1.8.1 |
+| Coming back from Home | On a Series X, the game was cut off during the introduction and opened again: it came back to the same scene and went on |
+| A second run of `apply_uwp.py` | Reports everything in place and writes nothing |
+| `--revert` | Undoes it all and leaves the checkout as it was |
 
 ## A note on language
 
-The code this recipe adds carries its comments in English, like the project it goes into. This
-documentation is in English and Spanish.
+The comments this recipe adds to the code are in Spanish. This documentation is in English and Spanish.

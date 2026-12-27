@@ -25,13 +25,13 @@ el que se usó para construir y probar esto.
 
 | | Qué hace falta | Por qué |
 |---|---|---|
-| Visual Studio 2022 | Con la **carga de trabajo de C++ para UWP** y el toolset **v143** | Aquí MSBuild compila, empaqueta *y* firma. Es la única familia de ports donde esa carga de trabajo es un requisito real |
-| SDL2 | **2.26.3, en fuente**, vendorizado en `third_party\SDL2\` y retargeteado a v143 | Los binarios de escritorio no pueden correr en un AppContainer: sin backend de vídeo de WinRT y con importaciones que no están |
-| SDK de Windows | 10.0.26100 o similar | Solo si reempaquetas con tus mosaicos (`makeappx`, `signtool`) |
-| Python 3 | Cualquiera 3.8+ | `tools/apply_uwp.py`, solo biblioteca estándar; y la extracción de datos del propio proyecto |
-| Una Xbox Series X | En **modo desarrollador** y con un usuario conectado | Instalar un paquete sin nadie conectado parece un paquete roto |
+| Visual Studio 2022 | Con la **carga de trabajo de C++ para UWP** y el conjunto de herramientas **v143**, que es el suyo | MSBuild compila, empaqueta *y* firma |
+| SDL2 | **2.26.3, en código fuente**, en `third_party\SDL2\` (lo descarga [`INSTALL.es.md`](INSTALL.es.md) §2) | Los binarios de escritorio no pueden correr en una app empaquetada: sin vídeo de WinRT y con importaciones que no están |
+| Python 3 | 3.8 o posterior | `tools/apply_uwp.py` y los guiones del propio proyecto. Solo biblioteca estándar: no hay que instalar nada |
+| Git | Cualquiera | Con él se aplica el parche |
+| Una Xbox Series X o Series S | En **modo desarrollador** y con un usuario conectado | Instalar un paquete sin nadie conectado parece un paquete roto |
 
 ## La consola
 
-El `Microsoft.VCLibs.140.00` para x64 se instala junto al paquete como dependencia; no va dentro.
-Viene con el SDK de Windows.
+El `Microsoft.VCLibs.140.00` para x64 se instala junto al paquete como dependencia. MSBuild lo deja en la carpeta
+`Dependencies\x64\`, al lado del `.msix`.

@@ -4,14 +4,14 @@
 
 Un solo script, porque este port lo empaqueta MSBuild y no nosotros.
 
-`apply_uwp.py` aplica la receta a **tu** copia: el parche sobre 4 archivos de código y
-seis archivos que el proyecto no tiene. Las dos mitades o ninguna: una copia a medio aplicar es el
-estado del que de verdad hay que protegerse.
+`apply_uwp.py` aplica la receta a **tu** copia: el parche sobre 4 archivos de código, seis archivos que el proyecto
+no tiene y las dos cosas que cambias tú después, el manifiesto del paquete y los mosaicos. Todo o nada: una copia a
+medio aplicar es el estado del que de verdad hay que protegerse.
 
 ```powershell
 python tools\apply_uwp.py <tu copia>          # hacerlo
 python tools\apply_uwp.py <tu copia> --check  # informar sin escribir
-python tools\apply_uwp.py <tu copia> --revert # deshacer las dos mitades
+python tools\apply_uwp.py <tu copia> --revert # deshacerlo todo
 python tools\apply_uwp.py --list              # para qué es cada pieza
 ```
 
@@ -23,6 +23,5 @@ pasado por una tubería de shell puede llegar sin saltos de línea, y entonces `
 una forma que parece culpa de *tu* copia); que la copia sea un árbol de git, para poder comprobar
 el parche en vez de intentarlo; y si cada archivo copiado ya está y es idéntico.
 
-Aquí no hay `package_uwp.py` a propósito: en esta familia MSBuild compila, empaqueta y firma en un
-solo paso, así que un script de empaquetado nuestro solo estorbaría. Donde el empaquetado es
-`makeappx` a mano un script sí se gana su sitio, pero no es el caso aquí.
+**Lo que no sobrescribe nunca:** `Package.appxmanifest` y las imágenes de `uwp-assets\`. Una vez puestos, son tuyos.
+`--revert` los quita solo si siguen como los dejó.

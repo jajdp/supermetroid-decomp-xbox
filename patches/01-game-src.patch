@@ -42,7 +42,7 @@ index 2d9f3d5..3363b00 100644
 +#endif
  }
 diff --git a/src/main.c b/src/main.c
-index 64ececa..c6b8929 100644
+index 64ececa..c2cbedc 100644
 --- a/src/main.c
 +++ b/src/main.c
 @@ -26,6 +26,10 @@
@@ -147,7 +147,7 @@ index 64ececa..c6b8929 100644
    Snes *snes = SnesInit(filename);
  
    if(snes == NULL) {
-@@ -438,6 +492,43 @@ int main(int argc, char** argv) {
+@@ -438,6 +492,39 @@ int main(int argc, char** argv) {
    for (int i = 0; i < SDL_NumJoysticks(); i++)
      OpenOneGamepad(i);
  
@@ -155,22 +155,18 @@ index 64ececa..c6b8929 100644
 +  /* Volver donde lo dejaste: en la consola esto va siempre encendido. No se puede dejar puesto en
 +   * el .ini porque el juego lo reescribe con sus propios valores al arrancar. */
 +  g_config.autosave = true;
-+  /* Estado de otra version: un estado guardado por OTRO binario no se puede restaurar. El
-+   * usuario lo vio el 2026-10-06: tras actualizar el juego, Mario salía como un bloque de
-+   * colores porque se recargaba el estado de la versión anterior. Se marca el estado con la
-+   * fecha y hora de compilación —cambia en cada build— y si no casa, se descarta. */
++  /* Estado de otra version: un estado solo le vale al binario que lo escribió. Se marca con la
++   * ruta del ejecutable, que en UWP lleva dentro la versión del paquete, y si no casa se descarta.
++   * No vale `__DATE__ " " __TIME__`: eso solo cambia si se recompila ESTE archivo. */
 +  {
-+    /* La marca es la RUTA del ejecutable, que en UWP lleva dentro la versión del paquete.
-+     * No vale `__DATE__ " " __TIME__`: eso solo cambia si se recompila ESTE archivo, y al
-+     * tocar otro la marca se quedaba igual (comprobado el 2026-10-06). */
 +    char kSello[512] = { 0 };
 +    GetModuleFileNameA(NULL, kSello, (unsigned long)(sizeof kSello - 1));
-+    char leido[64] = { 0 }, ruta_marca[512], ruta_est[512];
++    /* `leido`, del mismo tamaño que la ruta: con 64 se leía cortada, no casaba nunca y el estado
++     * se descartaba en cada arranque. */
++    char leido[512] = { 0 }, ruta_marca[512], ruta_est[512];
 +    FILE *m;
 +    /* Rutas ABSOLUTAS: en la consola el directorio de trabajo no es la carpeta de datos, así
-+     * que `fopen("saves/...")` no abre nada —ni lee, ni escribe, ni borra—. Es el mismo fallo
-+     * que ya se corrigió para el estado, y por repetirlo aquí la salvaguarda no hizo nada y
-+     * el usuario vio los sprites rotos dos veces. */
++     * que `fopen("saves/...")` no abre nada: ni lee, ni escribe, ni borra. */
 +    uwp_get_localfolder("saves/suspension.marca", ruta_marca);
 +    uwp_get_localfolder("saves/save0.sav", ruta_est);
 +    m = fopen(ruta_marca, "rb");
@@ -191,7 +187,7 @@ index 64ececa..c6b8929 100644
    if (g_config.autosave)
      HandleCommand(kKeys_Load + 0, true);
  
-@@ -461,6 +552,16 @@ int main(int argc, char** argv) {
+@@ -461,6 +548,16 @@ int main(int argc, char** argv) {
          break;
        case SDL_CONTROLLERBUTTONDOWN:
        case SDL_CONTROLLERBUTTONUP: {
@@ -208,7 +204,7 @@ index 64ececa..c6b8929 100644
          int b = RemapSdlButton(event.cbutton.button);
          if (b >= 0)
            HandleGamepadInput(b, event.type == SDL_CONTROLLERBUTTONDOWN);
-@@ -546,6 +647,26 @@ int main(int argc, char** argv) {
+@@ -546,6 +643,26 @@ int main(int argc, char** argv) {
          lastTick = curTick;
        }
      }
