@@ -19,6 +19,11 @@ extern "C" {
 		str += str2;
 		strcpy(outChar, str.c_str());
 	}
+	// Swaps one file for another in a single step: either the old one stays whole or the new one does.
+	int uwp_replace_file(const char* from, const char* to)
+	{
+		return MoveFileExA(from, to, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0;
+	}
 	void uwp_create_save_dir(void) 
 	{
 		Platform::String^ local_folder = Windows::Storage::ApplicationData::Current->LocalFolder->Path + L"\\saves";

@@ -2,6 +2,33 @@
 
 All notable changes to this recipe. Dates are `YYYY-MM-DD`.
 
+## 1.1.1 — 2026-12-26
+
+**If you have it installed from 1.1.0 or earlier, move your save once, after updating.** It is in the folder of the old
+version, and [`docs/INSTALL.md`](docs/INSTALL.md), section 6, says how.
+
+### Fixed
+
+- **Updating no longer costs you the cartridge's save.** The game kept it in the folder of the package, and every version
+  has a folder of its own. After an update the game did not find the save, and could not write a new one either, because
+  the console only lets it write there the first time a package is installed. It is in `LocalState` now, with everything
+  else the game writes.
+- **The guide uploads `sm.ini` too**, the project's settings. The game runs without it, but it is with that file that this
+  port has been played, and the guide did not mention it.
+- **A state cut short no longer keeps the game from opening.** With a power cut while it was being written, the game stopped
+  at `fread failed` from then on. It is written apart now, and swapped in one step; and one that is not whole is
+  discarded.
+- `apply_uwp.py` says what to do when the checkout carries the patch of an earlier version.
+- The documentation said that the whole patch is behind `#ifdef SM_UWP`, and that `uwpfunc.cpp` reads the controller. The
+  first was not true of every line, and the controller is SDL2's doing. `docs/HOW-IT-WORKS.md` tells both as they are.
+
+### Added
+
+- `docs/INSTALL.md`, section 6: how to update it.
+- What R3 does: it hides the frame rate.
+
+The package on the consoles is now 0.2.0.1.
+
 ## 1.1.0 — 2026-12-26
 
 ### Added

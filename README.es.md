@@ -7,7 +7,7 @@ paquete UWP que compilas y firmas tú.
 *(English: [README.md](README.md))*
 
 No es una teoría: el paquete construido con esta receta corre en una Xbox Series X desde el 2026-09-05, y en una Series S
-desde diciembre de 2026. El que tienen hoy las dos es el 0.1.8.1 (4 741 947 bytes).
+desde diciembre de 2026. El que tienen hoy las dos es el 0.2.0.1 (4 742 796 bytes).
 
 ## En qué consola se probó
 
@@ -15,14 +15,17 @@ desde diciembre de 2026. El que tienen hoy las dos es el 0.1.8.1 (4 741 947 byte
 
 - **Series X** — donde se construyó y se probó, y donde se juega desde el 2026-09-05.
 - **Series S** — jugado con mando en diciembre de 2026, y **va bien**: es el mismo paquete, sin cambiar nada para esa
-  consola. Allí no se ha medido nada. Los textos del juego estaban en español, que es algo que traen los datos del
-  juego; el programa es este.
+  consola. Los textos del juego estaban en español, que es algo que traen los datos del juego; el programa es este.
+
+Con mando se ha jugado la versión anterior, la 0.1.8.1, con su `sm.ini`. La de ahora solo se ha manejado desde un
+ordenador, por el Device Portal, en las dos consolas. Va a 60 FPS según el contador que pinta el propio juego, y es lo
+único que se ha medido.
 
 ## Qué es este repositorio
 
 **Una receta.** Nadie había publicado una versión UWP de este juego. Lo que hace falta es un parche
-sobre 4 archivos de código —todo bajo `#ifdef SM_UWP`, así que tu compilación de
-escritorio no se toca— más seis archivos que el proyecto no tiene: el punto de entrada de WinRT,
+sobre 4 archivos de código —actúa con `SM_UWP` definido, así que tu compilación de
+escritorio sigue haciendo lo que hacía— más seis archivos que el proyecto no tiene: el punto de entrada de WinRT,
 los ayudantes de UWP, los recursos de SDL2 para WinRT y el proyecto de Visual Studio que compila y
 empaqueta el objetivo UWP.
 
@@ -65,17 +68,21 @@ msbuild src\sm_uwp.vcxproj /p:Configuration=Release /p:Platform=x64 /p:PlatformT
   /p:AppxPackageSigningEnabled=true /p:PackageCertificateThumbprint=<la huella de tu certificado>
 ```
 
-Después se instala el paquete por el Device Portal de la consola y se sube un archivo al `LocalState` de la app:
-tu ROM, con el nombre `sm.smc`. Todos los pasos, con su orden: **[`docs/INSTALL.es.md`](docs/INSTALL.es.md)**.
+Después se instala el paquete por el Device Portal de la consola y se suben dos archivos al `LocalState` de la app:
+tu ROM, con el nombre `sm.smc`, y `sm.ini`, los ajustes del proyecto. Todos los pasos, con su orden:
+**[`docs/INSTALL.es.md`](docs/INSTALL.es.md)**.
+
+**Si ya lo tienes instalado**, el [apartado 6](docs/INSTALL.es.md#6-actualizarlo-más-adelante) lo actualiza. Si vienes de la
+1.1.0 o anterior, explica también cómo conservar tu partida.
 
 ## Qué hubo que resolver
 
 | | Síntoma | Arreglo |
 |---|---|---|
 | 1 | En UWP el proceso no arranca por `main()` | El punto de entrada de WinRT de SDL2 (`SDL_winrt_main_NonXAML.cpp`) más el arranque que trae el parche |
-| 2 | El host de escritorio escribe junto al ejecutable, que una vez instalado es de solo lectura | La carpeta de datos pasa al `LocalState` de la app, que es el único sitio donde una app empaquetada puede escribir |
+| 2 | El host de escritorio escribe junto al ejecutable, y en una consola un paquete no puede contar con eso | Todo lo que escribe el juego va al `LocalState` de la app, también la partida del cartucho |
 | 3 | El mezclador de volumen del sistema no compilaba | Es COM solo de escritorio. Se compila fuera bajo el define, y el port deja el volumen a la consola |
-| 4 | No había mando | Se lee por `Windows.Gaming.Input` en `uwpfunc.cpp` |
+| 4 | Una app empaquetada lee los mandos de otra manera | Lo hace la parte de WinRT de SDL2, por `Windows.Gaming.Input`, y el juego sigue con las mismas llamadas a SDL |
 | 5 | El SDL2 de escritorio no funciona dentro de un AppContainer | SDL2 2.26.3 se vendoriza y se compila para WinRT junto al proyecto |
 | 6 | Un enlazado de UWP falla por símbolos del CRT duplicados o ausentes | `vccorlib.lib` y `msvcrt.lib` tienen que ir primero y estar en `IgnoreSpecificDefaultLibraries`; ese orden está en el `.vcxproj` |
 | 7 | Salir a Home acaba con el juego: el modo desarrollador no lo suspende | Guarda su estado cada diez segundos y lo recupera al abrirlo otra vez |
@@ -84,18 +91,19 @@ El detalle está en **[`docs/HOW-IT-WORKS.es.md`](docs/HOW-IT-WORKS.es.md)**.
 
 ## Cómo se verificó
 
-No leyéndolo. El 2026-12-26 se siguió entero [`docs/INSTALL.es.md`](docs/INSTALL.es.md) desde una carpeta vacía, con un
-clon nuevo de `snesrev/sm` en `578f90b` y el zip de SDL2 tal como está publicado:
+No leyéndolo. El 2026-12-26 se siguió entero [`docs/INSTALL.es.md`](docs/INSTALL.es.md) desde una carpeta vacía, con sus
+propias órdenes, un clon nuevo de `snesrev/sm` en `578f90b` y el zip de SDL2 tal como está publicado. Los paquetes que
+salieron se instalaron en las dos consolas y se manejaron desde un ordenador:
 
 | Qué se comprobó | Resultado |
 |---|---|
-| El parche aplica a una copia limpia | Sí, con `git apply --check` primero |
-| El árbol que deja la receta, contra el árbol del que salió el paquete de las consolas | Los seis archivos copiados y 3 de los 4 parcheados son idénticos; `src/main.c` cambia en lo que arregla la 1.1.0 y en la redacción de un comentario |
-| Compilar, empaquetar y firmar | Sí: 29 segundos desde cero, SDL2 incluido, y el paquete sale firmado |
-| El paquete que sale | Instalado en una Series S, con sus datos subidos como dice el apartado 5: llega a la introducción, a 60 FPS. Con este no se pasó de ahí; con el que se ha jugado es con el 0.1.8.1 |
-| Volver de Home | En una Series X se cortó el juego durante la introducción y se volvió a abrir: volvió a la misma escena y siguió |
-| Una segunda pasada de `apply_uwp.py` | Dice que todo está en su sitio y no escribe nada |
-| `--revert` | Lo deshace todo y deja la copia como estaba |
+| De nada a un paquete firmado | Sí. Compilar lleva alrededor de medio minuto, SDL2 incluido |
+| Instalarlo, con sus dos archivos | Hasta la introducción, a 60 FPS, en una Series X |
+| Actualizarlo desde la 1.1.0 | Con la partida movida como dice el apartado 6, vuelve y sigue ahí después de actualizar otra vez, en una Series S. En una Series X, el juego la escribe en su sitio nuevo |
+| Volver de Home | Cortado durante la introducción y abierto otra vez, en una Series X: vuelve a la misma escena |
+| **Sin probar** con esta versión | Un mando de verdad, su botón Xbox y el sonido al volver |
+
+La lista entera está en [`docs/HOW-IT-WORKS.es.md`](docs/HOW-IT-WORKS.es.md#cómo-se-verificó-esto).
 
 ## Créditos y licencia
 
@@ -113,7 +121,7 @@ Port y herramientas de **Recompilaciones**, bajo la [licencia MIT](LICENSE).
 De trabajo ajeno, este repositorio lleva: `uwpfunc.cpp` y `uwpfunc.h`, del **port UWP de zelda3**
 (MIT), y tres archivos de SDL2 (**zlib**). Los dos están acreditados en
 [`NOTICE.es.md`](NOTICE.es.md), que además mide exactamente cuánto se cita del proyecto del juego:
-102 líneas de contexto en el parche, y nada más.
+126 líneas de contexto en el parche, y nada más.
 
 *Super Metroid* es © Nintendo. Este proyecto no está afiliado con ellos, ni con Microsoft, ni con los
 autores de la decompilación, y no distribuye nada que les pertenezca. Los titulares de derechos

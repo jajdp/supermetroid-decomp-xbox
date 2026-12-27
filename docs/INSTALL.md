@@ -108,7 +108,7 @@ people miss:
 - **`AppxPackageSigningEnabled` and the thumbprint**: without them MSBuild finishes well, but the package comes out
   **unsigned** and the console rejects it.
 
-The package is `C:\sm\src\AppPackages\sm_uwp\sm_uwp_0.1.8.0_x64_Test\sm_uwp_0.1.8.0_x64.msix`. Next to it,
+The package is `C:\sm\src\AppPackages\sm_uwp\sm_uwp_0.2.0.0_x64_Test\sm_uwp_0.2.0.0_x64.msix`. Next to it,
 in `Dependencies\x64\`, is `Microsoft.VCLibs.x64.14.00.appx`, which the console needs too.
 
 If you closed the window since section 3, `$cert` is empty: run the `Get-ChildItem` line of that section first.
@@ -120,13 +120,58 @@ If you closed the window since section 3, `$cert` is empty: run the `Get-ChildIt
 3. **Add** → choose the `.msix` → **Next** → choose `Microsoft.VCLibs.x64.14.00.appx` → **Start**.
 4. **Open the game once and close it.** It has no data yet, so all it shows is a message: `unable to load rom`. That first time
    is what creates its data folder.
-5. In the portal, **File explorer** → `LocalAppData` → the package → `LocalState`, and upload `C:\sm\sm.smc`.
+5. In the portal, **File explorer** → `LocalAppData` → the package → `LocalState`, and upload two files:
+   `C:\sm\sm.smc`, the game, and `C:\sm\sm.ini`, its settings.
 6. Open the game again.
 
-⚠ **Upload the file as it is, never inside a `.zip`.** What the portal unpacks gets permissions a packaged app
-cannot open, and the game behaves as if the file were not there.
+The number in the corner is the frame rate; pressing the right stick (R3) hides it and brings it back.
 
-## 6. When something goes wrong
+⚠ **Upload the files as they are, never inside a `.zip`.** What the portal unpacks gets permissions a packaged app
+cannot open, and the game behaves as if they were not there. The portal does not overwrite either: to replace a file,
+delete the old one first.
+
+## 6. Updating it later
+
+An update goes on top of what is installed. The game data and your save stay where they are: they live in the app's
+`LocalState`, not in the package.
+
+Bring this recipe up to date and apply it again. `git checkout -- src` takes out what the previous patch changed in the
+game's files; if you have changed anything there yourself, keep a copy first. If you downloaded the zip instead of
+cloning, put the new one in its place and skip the first line:
+
+```powershell
+git -C C:\supermetroid-decomp-xbox pull
+cd C:\sm
+git checkout -- src
+python C:\supermetroid-decomp-xbox\tools\apply_uwp.py C:\sm
+```
+
+In `C:\sm\Package.appxmanifest`, raise the `Version`: for instance, from `0.1.8.0` to `0.2.0.0`. Leave `Name` and
+`Publisher` as they are, because with others the console takes it for a different game. Then build it as in section 4, with
+the same certificate, and install the new `.msix` as in section 5, steps 1 to 3. There is nothing to upload again.
+
+The first time, the game starts from the beginning: what it keeps to come back from Home is only good for the version
+that wrote it. The cartridge's save is still there.
+
+### If yours is 1.1.0 or earlier, move your save once
+
+Those versions kept the save in the folder of the package, and every version has a folder of its own. The old one stays
+on the console after updating, so the save is not lost, but the game no longer looks there. With the game closed, in the
+**File explorer** of the Device Portal:
+
+1. Go to `DevelopmentFiles` → `WindowsApps` → the folder that starts with the `Name` of your package and has a `saves`
+   folder inside → `saves`. In the row of `sm.srm`, press the icon under **Save** to download it.
+2. Go to `LocalAppData` → the game → `LocalState` → `saves`. Delete everything there with the icons under **Delete**, and
+   upload the `sm.srm` you have just downloaded.
+3. Open the game: your save is there.
+
+⚠ Step 2 matters. If the game has been opened after the update, it has already written an empty save and a state that
+goes with it, and those would win over yours.
+
+Until 1.1.1 this guide did not mention `sm.ini`, the project's settings. The game runs without it, but upload it as in
+section 5: it is with that file that this port has been played.
+
+## 7. When something goes wrong
 
 | What you see | What it is |
 |---|---|
@@ -134,7 +179,9 @@ cannot open, and the game behaves as if the file were not there.
 | `error MSB8020` … `v142` | `/p:PlatformToolset=v143` is missing (section 4) |
 | The UWP targets cannot be found | The C++ UWP workload is not installed (section 0) |
 | `Could not find file '…\Package.appxmanifest'` | `apply_uwp.py` has not been run on that checkout (section 2) |
+| `apply_uwp.py` says that the patch is `stuck` | That checkout carries the patch of an earlier version, or changes of yours (section 6) |
 | Link errors about SDL symbols | `third_party\SDL2` is not there or has a folder too many (section 2) |
 | The console rejects the package | It is unsigned (section 4), or `Publisher` is not the certificate's subject, letter by letter (section 3) |
 | It installs and nothing opens | Nobody is signed in on the console |
 | `unable to load rom` | `sm.smc` is not in `LocalState`, or it was uploaded inside a zip (section 5) |
+| After updating, the game has no save | It is in the folder of the old version: section 6 moves it |

@@ -42,7 +42,7 @@ index 2d9f3d5..3363b00 100644
 +#endif
  }
 diff --git a/src/main.c b/src/main.c
-index 64ececa..c2cbedc 100644
+index 64ececa..5631089 100644
 --- a/src/main.c
 +++ b/src/main.c
 @@ -26,6 +26,10 @@
@@ -107,10 +107,28 @@ index 64ececa..c2cbedc 100644
  
    if (g_got_mismatch_count)
      RenderNumber(pixel_buffer + pitch * render_scale, pitch, g_got_mismatch_count, render_scale == 4);
-@@ -311,10 +343,18 @@ static const struct RendererFuncs kSdlRendererFuncs = {
+@@ -311,10 +343,36 @@ static const struct RendererFuncs kSdlRendererFuncs = {
  
  
  
++#ifdef SM_UWP
++/* ¿El estado guardado está entero? Se compara lo que dice su cabecera con lo que mide. Si no hay archivo, no hay
++ * nada que descartar. */
++static bool EstadoEntero(const char *ruta) {
++  uint32 cab[16];
++  FILE *f = fopen(ruta, "rb");
++  if (f == NULL)
++    return true;
++  bool bien = fread(cab, 1, sizeof(cab), f) == sizeof(cab) && cab[0] == 2;
++  if (bien) {
++    fseek(f, 0, SEEK_END);
++    bien = (uint32)ftell(f) == (uint32)sizeof(cab) + cab[2] + cab[5] + cab[6];
++  }
++  fclose(f);
++  return bien;
++}
++#endif
++
 +#ifndef SM_UWP
 +// En UWP el arranque lo hace el shim WinRT de SDL (SDL_winrt_main_NonXAML.cpp),
 +// que necesita que la macro `main` de SDL siga en pie.
@@ -126,7 +144,7 @@ index 64ececa..c2cbedc 100644
  #endif
    argc--, argv++;
    const char *config_file = NULL;
-@@ -376,6 +416,20 @@ int main(int argc, char** argv) {
+@@ -376,6 +434,20 @@ int main(int argc, char** argv) {
  
    // init snes, load rom
    const char* filename = argv[0] ? argv[0] : "sm.smc";
@@ -147,7 +165,7 @@ index 64ececa..c2cbedc 100644
    Snes *snes = SnesInit(filename);
  
    if(snes == NULL) {
-@@ -438,6 +492,39 @@ int main(int argc, char** argv) {
+@@ -438,6 +510,43 @@ int main(int argc, char** argv) {
    for (int i = 0; i < SDL_NumJoysticks(); i++)
      OpenOneGamepad(i);
  
@@ -182,12 +200,16 @@ index 64ececa..c2cbedc 100644
 +      m = fopen(ruta_marca, "wb");
 +      if (m) { fwrite(kSello, 1, strlen(kSello), m); fclose(m); }
 +    }
++    if (!EstadoEntero(ruta_est)) {
++      fprintf(stderr, "suspension: el estado está a medias, se descarta\n");
++      remove(ruta_est);
++    }
 +  }
 +#endif
    if (g_config.autosave)
      HandleCommand(kKeys_Load + 0, true);
  
-@@ -461,6 +548,16 @@ int main(int argc, char** argv) {
+@@ -461,6 +570,16 @@ int main(int argc, char** argv) {
          break;
        case SDL_CONTROLLERBUTTONDOWN:
        case SDL_CONTROLLERBUTTONUP: {
@@ -204,7 +226,7 @@ index 64ececa..c2cbedc 100644
          int b = RemapSdlButton(event.cbutton.button);
          if (b >= 0)
            HandleGamepadInput(b, event.type == SDL_CONTROLLERBUTTONDOWN);
-@@ -546,6 +643,26 @@ int main(int argc, char** argv) {
+@@ -546,6 +665,26 @@ int main(int argc, char** argv) {
          lastTick = curTick;
        }
      }
@@ -250,7 +272,7 @@ index 51c0d24..055f3f9 100644
  
  int GetApplicationVolume();
 diff --git a/src/sm_rtl.c b/src/sm_rtl.c
-index cea7f4c..b98dafb 100644
+index cea7f4c..0432291 100644
 --- a/src/sm_rtl.c
 +++ b/src/sm_rtl.c
 @@ -1,4 +1,7 @@
@@ -261,10 +283,19 @@ index cea7f4c..b98dafb 100644
  #include "sm_cpu_infra.h"
  #include "types.h"
  //#include "ida_types.h"
-@@ -433,6 +436,12 @@ bool RtlRunFrame(int inputs) {
+@@ -432,12 +435,32 @@ bool RtlRunFrame(int inputs) {
+ }
  
  void RtlSaveSnapshot(const char *filename, bool saving_with_bug) {
++#ifdef SM_UWP
++  /* Con un estado a medias (un corte de luz, la consola llena) el juego ya no volvía a abrir: «fread failed».
++   * Se escribe aparte y, si salió entero, se cambia por el anterior de un golpe. */
++  char aparte[520];
++  snprintf(aparte, sizeof(aparte), "%s.nuevo", filename);
++  FILE *f = fopen(aparte, "wb");
++#else
    FILE *f = fopen(filename, "wb");
++#endif
 +  /* Volver donde lo dejaste: sin esto, un fopen fallido escribe en un puntero nulo y el juego se cierra.
 +   * Pasaba en la Xbox en cuanto se guardaba periódicamente. */
 +  if (f == NULL) {
@@ -274,7 +305,18 @@ index cea7f4c..b98dafb 100644
    RtlApuLock();
    RtlSaveMusicStateToRam_Locked();
    StateRecorder_Save(&state_recorder, f, saving_with_bug);
-@@ -446,7 +455,7 @@ static const char *const kBugSaves[] = {
+   RtlApuUnlock();
++#ifdef SM_UWP
++  bool entero = !ferror(f);
++  if (fclose(f) != 0 || !entero || !uwp_replace_file(aparte, filename))
++    remove(aparte);
++#else
+   fclose(f);
++#endif
+ }
+ 
+ static const char *const kBugSaves[] = {
+@@ -446,7 +469,7 @@ static const char *const kBugSaves[] = {
  };
  
  void RtlSaveLoad(int cmd, int slot) {
@@ -283,7 +325,7 @@ index cea7f4c..b98dafb 100644
    if (slot >= 256) {
      int i = slot - 256;
      if (cmd == kSaveLoad_Save || i >= sizeof(kBugSaves) / sizeof(kBugSaves[0]))
-@@ -455,6 +464,11 @@ void RtlSaveLoad(int cmd, int slot) {
+@@ -455,6 +478,11 @@ void RtlSaveLoad(int cmd, int slot) {
    } else {
      sprintf(name, "saves/save%d.sav", slot);
    }
@@ -295,3 +337,51 @@ index cea7f4c..b98dafb 100644
    printf("*** %s slot %d\n",
      cmd == kSaveLoad_Save ? "Saving" : cmd == kSaveLoad_Load ? "Loading" : "Replaying", slot);
    if (cmd != kSaveLoad_Save) {
+@@ -711,11 +739,26 @@ void RtlCheat(char c) {
+   }
+ }
+ 
++/* La partida del cartucho, en la carpeta de datos. Con la ruta relativa cae en la carpeta del paquete: cambia
++ * con cada versión y, en cuanto el juego se instala como actualización, la consola no deja escribir en ella. La
++ * partida no se guardaba, o se perdía al actualizar. */
++static void RutaSram(char ruta[512], const char *final) {
++  char nombre[64];
++  snprintf(nombre, sizeof(nombre), "saves/sm.srm%s", final);
++#ifdef SM_UWP
++  uwp_get_localfolder(nombre, ruta);
++#else
++  strcpy(ruta, nombre);
++#endif
++}
++
+ void RtlReadSram(void) {
+-  FILE *f = fopen("saves/sm.srm", "rb");
++  char filename[512];
++  RutaSram(filename, "");
++  FILE *f = fopen(filename, "rb");
+   if (f) {
+     if (fread(g_sram, 1, 8192, f) != 8192)
+-      fprintf(stderr, "Error reading saves/sm.srm\n");
++      fprintf(stderr, "Error reading %s\n", filename);
+     fclose(f);
+     RtlSynchronizeWholeState();
+     ByteArray_Resize(&state_recorder.base_snapshot, 8192);
+@@ -724,12 +767,15 @@ void RtlReadSram(void) {
+ }
+ 
+ void RtlWriteSram(void) {
+-  rename("saves/sm.srm", "saves/sm.srm.bak");
+-  FILE *f = fopen("saves/sm.srm", "wb");
++  char filename[512], filename_bak[512];
++  RutaSram(filename, "");
++  RutaSram(filename_bak, ".bak");
++  rename(filename, filename_bak);
++  FILE *f = fopen(filename, "wb");
+   if (f) {
+     fwrite(g_sram, 1, 8192, f);
+     fclose(f);
+   } else {
+-    fprintf(stderr, "Unable to write saves/sm.srm\n");
++    fprintf(stderr, "Unable to write %s\n", filename);
+   }
+ }

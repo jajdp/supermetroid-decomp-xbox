@@ -4,18 +4,36 @@
 
 ## Qué cambia una versión UWP y qué no
 
-El juego en sí no se toca: la decompilación sigue haciendo lo que hace, y cada línea que añade esta
-receta va bajo `#ifdef SM_UWP`. Lo que cambia es todo lo de alrededor, porque una app empaquetada
-en una consola vive con unas reglas que una compilación de escritorio nunca se encuentra:
+El juego en sí no se toca: la decompilación sigue haciendo lo que hace. Lo que añade esta receta actúa con `SM_UWP`
+definido, que es lo que hace `sm_uwp.vcxproj`, así que tu compilación de escritorio sigue haciendo lo que hacía. Un cambio
+sí le llega: cuando el juego no puede abrir el archivo para guardar su estado, lo dice y sigue, en vez de cerrarse.
+
+Lo que cambia es todo lo de alrededor, porque una app empaquetada en una consola vive con unas reglas que una compilación
+de escritorio nunca se encuentra:
 
 - **No arranca por `main()`.** El proceso empieza en `CoreApplication`. SDL2 trae el cascarón para
   eso (`SDL_winrt_main_NonXAML.cpp`), y el parche engancha ahí el arranque del juego.
-- **No puede escribir junto a su ejecutable.** Un paquete instalado es de solo lectura, así que la
-  carpeta de datos pasa al `LocalState` de la app. Por eso también hay que subir ahí los datos del
-  juego a mano una vez (`docs/INSTALL.es.md` apartado 5).
+- **No debe escribir junto a su ejecutable.** Todo lo que escribe el juego va al `LocalState` de la app, como cuenta el
+  apartado siguiente. Por eso también hay que subir ahí los datos del juego a mano una vez
+  ([`INSTALL.es.md`](INSTALL.es.md), apartado 5).
 - **Partes del host de escritorio simplemente no existen.** El mezclador de volumen del sistema es
   COM solo de escritorio: se compila fuera y manda el volumen de la consola.
-- **El mando viene de otro sitio.** `uwpfunc.cpp` lo lee por `Windows.Gaming.Input`.
+- **El mando viene de otro sitio.** Lo lee la parte de WinRT de SDL2, por `Windows.Gaming.Input`, y el juego sigue con las
+  mismas llamadas a SDL.
+
+## Dónde va tu partida
+
+En `LocalState\saves` hay tres cosas: `sm.srm`, la partida del cartucho, con la anterior a su lado como `sm.srm.bak`;
+`save0.sav`, el estado del juego entero, que es lo que te trae de vuelta de Home; y `suspension.marca`, que dice qué
+compilación escribió ese estado.
+
+Hasta la 1.1.0, la primera estaba en el sitio equivocado. El proyecto abre `saves/sm.srm` desde la carpeta en la que corre,
+y en una consola esa es la carpeta del paquete. Es una trampa que se esconde bien. La **primera** vez que se instala un
+paquete por el Device Portal corre desde `DevelopmentFiles\WindowsApps`, donde se puede escribir, así que todo parece
+funcionar. Una **actualización** corre desde `S:\Program Files\WindowsApps`, donde no: el juego ni encuentra la partida ni
+escribe una nueva, y nada en la pantalla lo dice.
+
+Si portas algo por tu cuenta, prueba a guardar **después de actualizar**, no solo recién instalado.
 
 ## Volver de Home
 
@@ -27,6 +45,10 @@ castigar el disco.
 Un estado solo le vale a la compilación que lo escribió. A su lado va una marca con la ruta del ejecutable, que en una
 consola lleva la versión del paquete, y un estado con otra marca se descarta: después de actualizar, el juego empieza por
 el principio, con la partida del propio cartucho intacta.
+
+El estado se escribe en un archivo aparte y ocupa el sitio del anterior de un solo paso, así que un corte de luz a mitad
+deja entero el anterior. Al arrancar se compara su tamaño con lo que dice su propia cabecera, y el que no cuadra se
+descarta. Antes de eso, un estado cortado dejaba el juego parado en `fread failed` cada vez que se abría.
 
 ## SDL2 hay que compilarlo, no descargarlo
 
@@ -49,18 +71,21 @@ marcar a mano.
 
 ## Cómo se verificó esto
 
-No leyéndolo. El 2026-12-26 se siguió entero [`docs/INSTALL.es.md`](INSTALL.es.md) desde una carpeta vacía, con un
-clon nuevo de `snesrev/sm` en `578f90b` y el zip de SDL2 tal como está publicado:
+No leyéndolo. El 2026-12-26 se siguió entero [`INSTALL.es.md`](INSTALL.es.md) desde una carpeta vacía, con sus propias
+órdenes, un clon nuevo de `snesrev/sm` en `578f90b` y el zip de SDL2 tal como está publicado. En las consolas se manejó
+todo desde un ordenador, por el Device Portal:
 
 | Qué se comprobó | Resultado |
 |---|---|
-| El parche aplica a una copia limpia | Sí, con `git apply --check` primero |
-| El árbol que deja la receta, contra el árbol del que salió el paquete de las consolas | Los seis archivos copiados y 3 de los 4 parcheados son idénticos; `src/main.c` cambia en lo que arregla la 1.1.0 y en la redacción de un comentario |
-| Compilar, empaquetar y firmar | Sí: 29 segundos desde cero, SDL2 incluido, y el paquete sale firmado |
-| El paquete que sale | Instalado en una Series S, con sus datos subidos como dice el apartado 5: llega a la introducción, a 60 FPS. Con este no se pasó de ahí; con el que se ha jugado es con el 0.1.8.1 |
-| Volver de Home | En una Series X se cortó el juego durante la introducción y se volvió a abrir: volvió a la misma escena y siguió |
-| Una segunda pasada de `apply_uwp.py` | Dice que todo está en su sitio y no escribe nada |
-| `--revert` | Lo deshace todo y deja la copia como estaba |
+| El parche, en una copia limpia | Aplica con el `core.autocrlf` de Git en `true`, en `false` y en `input`. Una segunda pasada no encuentra nada que hacer, y `--revert` deja limpio el `git status` |
+| El árbol que deja la receta, contra el árbol del que salió el paquete de las consolas | El mismo, salvo la redacción de un comentario |
+| Compilar, empaquetar y firmar | Sí: alrededor de medio minuto, SDL2 incluido, y el paquete sale firmado |
+| El paquete que sale | En una Series X, con sus dos archivos subidos como dice el apartado 5: hasta la introducción, a 60 FPS |
+| Actualizarlo desde la 1.1.0, como en el apartado 6 | El árbol queda igual que uno nuevo. En una Series S, sin mover la partida los tres huecos dicen `NO DATA`; una vez movida vuelve, y sigue ahí después de actualizar otra vez |
+| El juego escribiendo su partida | Guardando en la nave: la 1.1.0, en una Series S, escribe en la carpeta del paquete; esta versión, en una Series X, en `LocalState`. El juego escribe cuando se cierra el aviso `SAVE COMPLETED`, no cuando aparece |
+| Volver de Home | Cortado durante la introducción y abierto otra vez, en una Series X: vuelve a la misma escena. Con el paquete que tienen esas consolas, el 0.2.0.1, también en mitad de una partida en las dos, y con otra app delante durante doce segundos en la Series X |
+| Un estado cortado por la mitad | Se descarta, y el juego empieza por el principio |
+| **Sin probar** con esta versión | Un mando de verdad, su botón Xbox y el sonido al volver |
 
 ## Sobre el idioma
 

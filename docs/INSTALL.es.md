@@ -108,7 +108,7 @@ que se suelen olvidar:
 - **`AppxPackageSigningEnabled` y la huella**: sin ellas MSBuild termina bien, pero el paquete sale **sin firmar** y
   la consola lo rechaza.
 
-El paquete es `C:\sm\src\AppPackages\sm_uwp\sm_uwp_0.1.8.0_x64_Test\sm_uwp_0.1.8.0_x64.msix`. A su lado, en
+El paquete es `C:\sm\src\AppPackages\sm_uwp\sm_uwp_0.2.0.0_x64_Test\sm_uwp_0.2.0.0_x64.msix`. A su lado, en
 `Dependencies\x64\`, está `Microsoft.VCLibs.x64.14.00.appx`, que la consola también necesita.
 
 Si cerraste la ventana después del apartado 3, `$cert` está vacía: ejecuta antes la línea `Get-ChildItem` de aquel
@@ -122,13 +122,58 @@ apartado.
 3. **Add** → elige el `.msix` → **Next** → elige `Microsoft.VCLibs.x64.14.00.appx` → **Start**.
 4. **Abre el juego una vez y ciérralo.** Todavía no tiene datos, así que solo enseña un mensaje: `unable to load rom`. Esa
    primera vez es la que crea su carpeta de datos.
-5. En el portal, **File explorer** → `LocalAppData` → el paquete → `LocalState`, y sube `C:\sm\sm.smc`.
+5. En el portal, **File explorer** → `LocalAppData` → el paquete → `LocalState`, y sube dos archivos:
+   `C:\sm\sm.smc`, el juego, y `C:\sm\sm.ini`, sus ajustes.
 6. Vuelve a abrir el juego.
 
-⚠ **Sube el archivo tal cual, nunca dentro de un `.zip`.** Lo que descomprime el portal queda con permisos que una
-app empaquetada no puede abrir, y el juego se comporta como si el archivo no estuviera.
+El número de la esquina son los cuadros por segundo; pulsando la palanca derecha (R3) se quita y se vuelve a poner.
 
-## 6. Cuando algo sale mal
+⚠ **Sube los archivos tal cual, nunca dentro de un `.zip`.** Lo que descomprime el portal queda con permisos que una
+app empaquetada no puede abrir, y el juego se comporta como si no estuvieran. El portal tampoco sobrescribe: para
+cambiar un archivo, borra antes el viejo.
+
+## 6. Actualizarlo más adelante
+
+La actualización va encima de lo instalado. Los datos del juego y tu partida se quedan donde están: viven en el
+`LocalState` de la app, no en el paquete.
+
+Pon al día esta receta y aplícala otra vez. `git checkout -- src` quita lo que el parche anterior cambió en los archivos
+del juego; si has cambiado algo ahí por tu cuenta, guarda antes una copia. Si descargaste el zip en vez de clonar, pon el
+nuevo en su sitio y sáltate la primera línea:
+
+```powershell
+git -C C:\supermetroid-decomp-xbox pull
+cd C:\sm
+git checkout -- src
+python C:\supermetroid-decomp-xbox\tools\apply_uwp.py C:\sm
+```
+
+En `C:\sm\Package.appxmanifest`, sube la `Version`: por ejemplo, de `0.1.8.0` a `0.2.0.0`. `Name` y `Publisher` se
+quedan como están, porque con otros la consola cree que es un juego distinto. Después compílalo como en el apartado 4, con
+el mismo certificado, e instala el `.msix` nuevo como en el apartado 5, pasos 1 a 3. No hay que volver a subir nada.
+
+La primera vez, el juego empieza por el principio: lo que guarda para volver de Home solo le vale a la versión que lo
+escribió. La partida del cartucho sigue ahí.
+
+### Si la tuya es la 1.1.0 o anterior, mueve tu partida una vez
+
+Esas versiones guardaban la partida en la carpeta del paquete, y cada versión tiene la suya. La vieja se queda en la
+consola después de actualizar, así que la partida no se pierde, pero el juego ya no mira ahí. Con el juego cerrado, en el
+**File explorer** del Device Portal:
+
+1. Entra en `DevelopmentFiles` → `WindowsApps` → la carpeta que empieza por el `Name` de tu paquete y tiene dentro una
+   carpeta `saves` → `saves`. En la fila de `sm.srm`, pulsa el icono de la columna **Save** para descargarla.
+2. Entra en `LocalAppData` → el juego → `LocalState` → `saves`. Borra todo lo que haya con los iconos de la columna
+   **Delete**, y sube la `sm.srm` que acabas de descargar.
+3. Abre el juego: ahí está tu partida.
+
+⚠ El paso 2 importa. Si el juego se ha abierto después de actualizar, ya ha escrito una partida vacía y un estado que va
+con ella, y ganarían a la tuya.
+
+Hasta la 1.1.1 esta guía no mencionaba el `sm.ini`, los ajustes del proyecto. El juego funciona sin él, pero súbelo como
+en el apartado 5: con ese archivo es como se ha jugado este port.
+
+## 7. Cuando algo sale mal
 
 | Lo que ves | Qué es |
 |---|---|
@@ -136,7 +181,9 @@ app empaquetada no puede abrir, y el juego se comporta como si el archivo no est
 | `error MSB8020` … `v142` | Falta `/p:PlatformToolset=v143` (apartado 4) |
 | No se encuentran los destinos de UWP | No está instalada la carga de trabajo de C++ para UWP (apartado 0) |
 | `Could not find file '…\Package.appxmanifest'` | No se ha pasado `apply_uwp.py` por esa copia (apartado 2) |
+| `apply_uwp.py` dice que el parche está `stuck` | Esa copia lleva el parche de una versión anterior, o cambios tuyos (apartado 6) |
 | Errores de enlazado por símbolos de SDL | No está `third_party\SDL2`, o tiene una carpeta de más (apartado 2) |
 | La consola rechaza el paquete | Va sin firmar (apartado 4), o `Publisher` no es letra por letra el sujeto del certificado (apartado 3) |
 | Se instala y no se abre nada | No hay nadie con la sesión iniciada en la consola |
 | `unable to load rom` | `sm.smc` no está en `LocalState`, o se subió dentro de un zip (apartado 5) |
+| Después de actualizar, el juego no tiene partida | Está en la carpeta de la versión vieja: el apartado 6 la mueve |

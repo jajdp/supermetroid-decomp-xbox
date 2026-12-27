@@ -6,6 +6,7 @@
 extern "C" {
 #endif
 	void uwp_get_localfolder(const char* path, char* outChar);
+	int uwp_replace_file(const char* from, const char* to);
 	void uwp_create_save_dir(void);
 
 #ifdef __cplusplus
