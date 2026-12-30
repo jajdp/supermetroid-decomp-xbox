@@ -1,0 +1,45 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Super Metroid",
+  "wikidata": "Q1194825",
+  "system": "SNES",
+  "type": "port",
+  "original": {
+    "region": "Japan, USA",
+    "serial": "SNS-RI-USA",
+    "sha1": "da957f0d63d14cb441d215462904c4fa8519c613",
+    "crc32": "d63ed5f8",
+    "size": 3145728
+  },
+  "project": "snesrev/sm for Xbox (UWP port)",
+  "status": "playable",
+  "targets": [
+    "Xbox Series"
+  ],
+  "toolchain": "Sdl2",
+  "approach": "UWP port of snesrev/sm, built from the decompiled code; window, controller and sound go through SDL2.",
+  "started": "2026-09-05",
+  "maintainers": [
+    {
+      "name": "jajdp",
+      "link": "https://github.com/jajdp"
+    }
+  ],
+  "links": [
+    {
+      "label": "Original project",
+      "url": "https://github.com/snesrev/sm"
+    }
+  ],
+  "help": [
+    "Play it to the end and report how it went"
+  ],
+  "tags": [
+    "xbox",
+    "uwp",
+    "dev-mode",
+    "action-adventure",
+    "60fps"
+  ],
+  "notes": "This is a port: the PC game is snesrev/sm. This repository has what the Xbox needs, as a recipe to build it, with no executables. It has been played with a controller on Series X since September 2026 and on Series S since December, at 60 FPS, and even if the console closes it in the background, it picks up where you left off. Still to do: play it to the end on the console."
+}
